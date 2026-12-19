@@ -5,12 +5,14 @@ import { Observable } from 'rxjs';
 import { PayInformation } from '../models/pay-information.model';
 import { CreatePayInformationRequest } from '../models/create-pay-information-request.model';
 import { UpdatePayInformationRequest } from '../models/update-pay-information-request.model';
+import { environment } from '../../../environments/environment';
+
 
 @Injectable({
   providedIn: 'root'
 })
 export class PayInformationService {
-  private readonly apiUrl = 'https://localhost:7023/api/pay-information';
+  private readonly apiUrl = `${environment.apiUrl}/pay-information`;
 
   constructor(private http: HttpClient) { }
 

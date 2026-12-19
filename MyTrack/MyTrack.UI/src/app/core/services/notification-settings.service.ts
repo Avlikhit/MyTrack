@@ -4,13 +4,14 @@ import { Observable } from 'rxjs';
 
 import { NotificationSettings } from '../models/notification-settings.model';
 import { UpdateNotificationSettingsRequest } from '../models/update-notification-settings-request.model';
+import { environment } from '../../../environments/environment';
+
 
 @Injectable({
   providedIn: 'root'
 })
 export class NotificationSettingsService {
-  private readonly apiUrl =
-    'https://localhost:7023/api/notification-settings';
+  private readonly apiUrl = `${environment.apiUrl}/notification-settings`;
 
   constructor(private http: HttpClient) { }
 

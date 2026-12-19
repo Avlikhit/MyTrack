@@ -427,3 +427,44 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+# ========================================
+# MyTrack - Additional Security Rules
+# ========================================
+
+# Angular generated files
+**/dist/
+**/.angular/cache/
+**/out-tsc/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Local application secrets
+appsettings.Local.json
+appsettings.Secrets.json
+secrets.json
+
+# Private keys and certificates
+*.pem
+*.key
+*.p12
+
+# Database backups and local databases
+*.bak
+*.db
+*.sqlite
+*.sqlite3
+
+# Local deployment secrets
+local.settings.json
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# MyTrack local backup archives
+/MyTrack.zip
+/MyTrack-Backup*.zip
