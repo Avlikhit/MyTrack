@@ -62,7 +62,7 @@ if (string.IsNullOrWhiteSpace(connectionString))
 }
 
 builder.Services.AddDbContext<MyTrackDbContext>(options =>
-   options.UseSqlServer(connectionString));
+    options.UseNpgsql(connectionString));
 
 builder.Services.AddHealthChecks()
     .AddDbContextCheck<MyTrackDbContext>();
