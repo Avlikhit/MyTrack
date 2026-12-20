@@ -35,7 +35,11 @@ jobs:
           --no-restore
           -m:1
 
+      
       - name: Run backend tests
+        env:
+          ASPNETCORE_ENVIRONMENT: Development
+          JwtSettings__SecretKey: ${{ secrets.CI_JWT_SECRET }}
         run: >
           dotnet test MyTrack/MyTrack.Tests/MyTrack.Tests.csproj
           --configuration Release
