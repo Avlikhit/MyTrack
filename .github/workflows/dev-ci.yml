@@ -1,10 +1,14 @@
 
-name: MyTrack DEV CI
+name: MyTrack CI Validation
 
 on:
   push:
     branches:
       - dev-main
+
+  pull_request:
+    branches:
+      - main
 
   workflow_dispatch:
 
