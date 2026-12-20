@@ -1,0 +1,88 @@
+
+name: MyTrack DEV CI
+
+on:
+  push:
+    branches:
+      - dev-main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend - Build and Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore MyTrack/MyTrack.slnx
+
+      - name: Build backend
+        run: >
+          dotnet build MyTrack/MyTrack.slnx
+          --configuration Release
+          --no-restore
+          -m:1
+
+      - name: Run backend tests
+        run: >
+          dotnet test MyTrack/MyTrack.Tests/MyTrack.Tests.csproj
+          --configuration Release
+          --no-build
+          --no-restore
+          --logger "console;verbosity=detailed"
+          --logger "trx;LogFileName=backend-tests.trx"
+          --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-results
+          path: TestResults/
+          if-no-files-found: ignore
+
+  frontend:
+    name: Frontend - Angular Build
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: MyTrack/MyTrack.UI
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Angular DEV
+        run: npm run build -- --configuration=cloud-dev
+
+  docker:
+    name: Docker - Build Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t mytrack-api:ci .
