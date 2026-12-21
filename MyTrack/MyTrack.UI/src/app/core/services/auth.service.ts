@@ -7,12 +7,14 @@ import { RegisterUserRequest } from '../models/register-user-request.model';
 import { UserProfile } from '../models/user-profile.model';
 import { UpdateUserProfileRequest } from '../models/update-user-profile-request.model';
 import { ChangePasswordRequest } from '../models/change-password-request.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
-  private readonly apiUrl = 'https://localhost:7023/api/auth';
+
+private readonly apiUrl = `${environment.apiUrl}/auth`;
 
   constructor(private http: HttpClient) { }
 

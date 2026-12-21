@@ -5,12 +5,14 @@ import { Observable } from 'rxjs';
 import { WorkLog } from '../models/work-log.model';
 import { CreateWorkLogRequest } from '../models/create-work-log-request.model';
 import { UpdateWorkLogRequest } from '../models/update-work-log-request.model';
+import { environment } from '../../../environments/environment';
+
 
 @Injectable({
   providedIn: 'root'
 })
 export class WorkLogService {
-  private readonly apiUrl = 'https://localhost:7023/api/worklogs';
+  private readonly apiUrl = `${environment.apiUrl}/worklogs`;
 
   constructor(private http: HttpClient) { }
 

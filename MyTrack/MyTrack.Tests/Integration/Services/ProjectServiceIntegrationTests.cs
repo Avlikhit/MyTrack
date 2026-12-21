@@ -290,7 +290,7 @@ public class ProjectServiceIntegrationTests
         // Arrange
         var projectId = 99999;
 
-        _mockProjectRepository.Setup(r => r.GetByIdAsync(projectId))
+        _mockProjectRepository.Setup(r => r.GetByIdAsync(projectId, _mockCurrentUserService.Object.UserId))
             .ReturnsAsync((Project)null);
 
         // Act

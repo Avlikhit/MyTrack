@@ -17,6 +17,12 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
+if (builder.Environment.IsEnvironment("ACC") ||
+    builder.Environment.IsProduction())
+{
+    builder.Configuration.AddUserSecrets<Program>();
+}
+
 builder.Host.UseSerilog((context, configuration) =>
 {
     configuration.ReadFrom.Configuration(context.Configuration);
@@ -46,8 +52,17 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<IPayrollSettingsService, PayrollSettingsService>();
 
+var connectionString =
+    builder.Configuration.GetConnectionString("DefaultConnection");
+
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException(
+       "The DefaultConnection connection string is missing.");
+}
+
 builder.Services.AddDbContext<MyTrackDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("MyTrackDatabase")));
+    options.UseNpgsql(connectionString));
 
 builder.Services.AddHealthChecks()
     .AddDbContextCheck<MyTrackDbContext>();
@@ -57,7 +72,28 @@ builder.Services.Configure<JwtSettings>(
 
 var jwtSettings = builder.Configuration
     .GetSection("JwtSettings")
-    .Get<JwtSettings>();
+    .Get<JwtSettings>()
+    ?? throw new InvalidOperationException(
+        "JwtSettings configuration section is missing.");
+
+if (string.IsNullOrWhiteSpace(jwtSettings.SecretKey))
+{
+    throw new InvalidOperationException(
+        $"JwtSettings:SecretKey is missing for environment " +
+        $"{builder.Environment.EnvironmentName}.");
+}
+
+if (string.IsNullOrWhiteSpace(jwtSettings.Issuer))
+{
+    throw new InvalidOperationException(
+        "JwtSettings:Issuer is missing.");
+}
+
+if (string.IsNullOrWhiteSpace(jwtSettings.Audience))
+{
+    throw new InvalidOperationException(
+        "JwtSettings:Audience is missing.");
+}
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -109,12 +145,16 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 #endregion
+var allowedOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>()
+    ?? new[] { "http://localhost:4200" };
 
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAngularApp", policy =>
     {
-        policy.WithOrigins("http://localhost:4200")
+        policy.WithOrigins(allowedOrigins)
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
@@ -134,7 +174,8 @@ if (app.Environment.IsDevelopment())
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseSerilogRequestLogging();
 
-if (app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment() ||
+    app.Environment.IsEnvironment("ACC"))
 {
     app.UseSwagger();
     app.UseSwaggerUI();
@@ -151,5 +192,16 @@ app.MapControllers();
 app.MapHealthChecks("/health");
 
 #endregion
+
+app.MapGet("/environment", (
+   IWebHostEnvironment environment,
+   IConfiguration configuration) =>
+{
+    return Results.Ok(new
+    {
+        AspNetEnvironment = environment.EnvironmentName,
+        ConfiguredEnvironment = configuration["EnvironmentName"]
+    });
+});
 
 app.Run();

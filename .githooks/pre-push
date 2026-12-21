@@ -1,0 +1,20 @@
+#!/bin/sh
+
+echo "Starting MyTrack pre-push validation..."
+
+if [ -n "$(git status --porcelain)" ]; then
+    echo "Commit or stash pending changes before pushing."
+    exit 1
+fi
+
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "./scripts/validate-local.ps1"
+
+result=$?
+
+if [ "$result" -ne 0 ]; then
+    echo "Validation failed. Git push blocked."
+    exit 1
+fi
+
+echo "Validation passed. Proceeding with Git push."
+exit 0

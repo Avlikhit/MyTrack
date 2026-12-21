@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router} from '@angular/router';
 
 import { WorkLogService } from '../../../core/services/work-log.service';
 import { WorkLog } from '../../../core/models/work-log.model';
@@ -9,8 +9,7 @@ import { WorkLog } from '../../../core/models/work-log.model';
   selector: 'app-worklog-details',
   standalone: true,
   imports: [
-    CommonModule,
-    RouterLink
+    CommonModule
   ],
   templateUrl: './worklog-details.html',
   styleUrl: './worklog-details.scss'

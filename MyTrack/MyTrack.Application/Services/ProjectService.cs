@@ -125,17 +125,16 @@ public class ProjectService : IProjectService
             throw new ArgumentException("Project id is required.", nameof(id));
         }
 
-        var existingProject = await _projectRepository.GetByIdAsync(id);
+        var existingProject = await _projectRepository.GetByIdAsync(
+            id,
+            _currentUserService.UserId);
 
         if (existingProject is null)
         {
             return false;
         }
 
-        existingProject.IsActive = false;
-        existingProject.ModifiedDateTime = DateTime.UtcNow;
-
-        await _projectRepository.UpdateAsync(existingProject);
+        await _projectRepository.DeleteAsync(existingProject);
 
         return true;
     }

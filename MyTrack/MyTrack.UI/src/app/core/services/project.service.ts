@@ -5,12 +5,14 @@ import { Observable } from 'rxjs';
 import { Project } from '../models/project.model';
 import { CreateProjectRequest } from '../models/create-project-request.model';
 import { UpdateProjectRequest } from '../models/update-project-request.model';
+import { environment } from '../../../environments/environment';
+
 
 @Injectable({
   providedIn: 'root'
 })
 export class ProjectService {
-  private readonly apiUrl = 'https://localhost:7023/api/projects';
+  private readonly apiUrl = `${environment.apiUrl}/projects`;
 
   constructor(private http: HttpClient) { }
 

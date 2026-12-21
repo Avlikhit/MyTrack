@@ -4,12 +4,14 @@ import { Observable } from 'rxjs';
 
 import { PayrollSettings } from '../models/payroll-settings.model';
 import { UpdatePayrollSettingsRequest } from '../models/update-payroll-settings-request.model';
+import { environment } from '../../../environments/environment';
+
 
 @Injectable({
   providedIn: 'root'
 })
 export class PayrollSettingsService {
-  private readonly apiUrl = 'https://localhost:7023/api/payroll-settings';
+  private readonly apiUrl = `${environment.apiUrl}/payroll-settings`;
 
   constructor(private http: HttpClient) { }
 
