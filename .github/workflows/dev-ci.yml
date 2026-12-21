@@ -20,6 +20,27 @@ jobs:
     name: Backend - Build and Test
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: mytrack_test
+          POSTGRES_USER: mytrack_ci
+          POSTGRES_PASSWORD: mytrack_ci_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mytrack_ci -d mytrack_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Host=localhost;Port=5432;Database=mytrack_test;Username=mytrack_ci;Password=mytrack_ci_test"
+      JwtSettings__SecretKey: ${{ secrets.CI_JWT_SECRET }}
+
+
     steps:
       - name: Checkout source code
         uses: actions/checkout@v4
@@ -38,6 +59,17 @@ jobs:
           --configuration Release
           --no-restore
           -m:1
+
+      - name: Install Entity Framework CLI
+        run: dotnet tool install --global dotnet-ef --version 10.0.15
+
+      - name: Apply PostgreSQL migrations
+        run: >
+          dotnet ef database update
+          --project MyTrack/MyTrack.Infrastructure
+          --startup-project MyTrack/MyTrack.Api
+          --configuration Release
+          --no-build
 
       
       - name: Run backend tests
