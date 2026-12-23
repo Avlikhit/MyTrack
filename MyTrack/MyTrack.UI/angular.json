@@ -102,6 +102,30 @@
               "extractLicenses": true,
               "sourceMap": false,
               "outputHashing": "all"
+            },
+            "cloud-prod": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.cloud-prod.ts"
+                }
+              ],
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "1.2MB",
+                  "maximumError": "1.5MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kB",
+                  "maximumError": "10kB"
+                }
+              ],
+              "optimization": true,
+              "extractLicenses": true,
+              "sourceMap": false,
+              "outputHashing": "all"
             }
           },
           "defaultConfiguration": "production"
@@ -120,6 +144,9 @@
             },
             "cloud-dev": {
               "buildTarget": "MyTrack.UI:build:cloud-dev"
+            },
+            "cloud-prod": {
+              "buildTarget": "MyTrack.UI:build:cloud-prod"
             }
           },
           "defaultConfiguration": "development"
